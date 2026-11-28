@@ -13,6 +13,20 @@
       "info": "http://wiki.c2.com/?PrematureOptimization",
       "votes": 0,
       "id": "2"
+    },
+    {
+      "content": "my anecdote",
+      "author": "arham",
+      "info": "www.google.com",
+      "votes": 0,
+      "id": "Rzuhd-uph4M"
+    },
+    {
+      "content": "rtra",
+      "author": "1231",
+      "info": "www.google.com",
+      "votes": 0,
+      "id": "gxW98UwPxaQ"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
