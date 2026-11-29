@@ -1,3 +1,4 @@
+/* eslint-disable indent */
 import { useState, useEffect } from "react";
 import { Link, useMatch, Route, Routes, useNavigate } from "react-router-dom";
 
@@ -8,6 +9,7 @@ import LoginForm from "./components/LoginForm";
 import ShowMessage from "./components/ShowMessage";
 import blogService from "./services/blogs";
 import { AppBar, Button, Container, Toolbar } from "@mui/material";
+import ErrorBoundry from "./components/ErrorBoundry";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 const MESSAGE_TIMEOUT_MS = 3000;
@@ -155,40 +157,41 @@ const App = () => {
             </AppBar>
 
             <br />
+            <ErrorBoundry>
+                <ShowMessage message={message} type={messageType} />
 
-            <ShowMessage message={message} type={messageType} />
-
-            <Routes>
-                <Route path="/" element={<Blogs blogs={blogs} />} />
-                <Route
-                    path="/create-blog"
-                    element={<BlogForm onAdd={handleBlogAdd} />}
-                />
-                <Route
-                    path="/login"
-                    element={
-                        <LoginForm
-                            onLogin={handleLogin}
-                            showMessage={showMessage}
-                        />
-                    }
-                />
-                <Route
-                    path="/blogs/:id"
-                    element={
-                        selectedBlog ? (
-                            <Blog
-                                blog={selectedBlog}
-                                user={user}
-                                onLike={handleBlogLike}
-                                onDelete={handleBlogDelete}
+                <Routes>
+                    <Route path="/" element={<Blogs blogs={blogs} />} />
+                    <Route
+                        path="/create-blog"
+                        element={<BlogForm onAdd={handleBlogAdd} />}
+                    />
+                    <Route
+                        path="/login"
+                        element={
+                            <LoginForm
+                                onLogin={handleLogin}
+                                showMessage={showMessage}
                             />
-                        ) : (
-                            <p>Blog not found</p>
-                        )
-                    }
-                />
-            </Routes>
+                        }
+                    />
+                    <Route
+                        path="/blogs/:id"
+                        element={
+                            selectedBlog ? (
+                                <Blog
+                                    blog={selectedBlog}
+                                    user={user}
+                                    onLike={handleBlogLike}
+                                    onDelete={handleBlogDelete}
+                                />
+                            ) : (
+                                <p>Blog not found</p>
+                            )
+                        }
+                    />
+                </Routes>
+            </ErrorBoundry>
         </Container>
     );
 };
