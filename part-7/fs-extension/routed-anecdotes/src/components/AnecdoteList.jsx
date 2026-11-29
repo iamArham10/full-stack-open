@@ -11,7 +11,8 @@ const AnecdoteList = () => {
             <ul>
                 {anecdotes.map((anecdote) => (
                     <li key={anecdote.id}>
-                        {anecdote.content}{" "}
+                        {anecdote.content}
+                        {"astr"}
                         <button
                             onClick={async () =>
                                 await deleteAnecdote(anecdote.id)

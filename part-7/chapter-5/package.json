@@ -1,0 +1,17 @@
+{
+    "name": "blog",
+    "version": "1.0.0",
+    "description": "",
+    "license": "ISC",
+    "author": "",
+    "type": "commonjs",
+    "main": "index.js",
+    "scripts": {
+        "dev": "concurrently \"cd server && docker compose up -d\" \"npm run dev --prefix server\" \"npm run dev --prefix frontend\"",
+        "build": "npm run build --prefix frontend",
+        "start": "NODE_ENV=production npm install --prefix server"
+    },
+    "devDependencies": {
+        "concurrently": "^10.0.7"
+    }
+}
