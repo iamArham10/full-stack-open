@@ -10,6 +10,7 @@ import ShowMessage from "./components/ShowMessage";
 import blogService from "./services/blogs";
 import { AppBar, Button, Container, Toolbar } from "@mui/material";
 import ErrorBoundry from "./components/ErrorBoundry";
+import NotFound from "./components/NotFound";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 const MESSAGE_TIMEOUT_MS = 3000;
@@ -190,6 +191,7 @@ const App = () => {
                             )
                         }
                     />
+                    <Route path="*" element={<NotFound />} />
                 </Routes>
             </ErrorBoundry>
         </Container>

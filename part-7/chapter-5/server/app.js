@@ -1,4 +1,5 @@
 const express = require("express");
+const path = require("node:path");
 const mongoose = require("mongoose");
 const config = require("./utils/config");
 const logger = require("./utils/logger");
@@ -22,7 +23,7 @@ const connectToDB = async () => {
 
 connectToDB();
 
-app.use(express.static("dist"));
+app.use(express.static(path.join(__dirname, "../frontend/dist")));
 app.use(express.json());
 app.use(middleware.requestLogger);
 app.use(middleware.tokenExtractor);
@@ -34,6 +35,10 @@ if (process.env.NODE_ENV === "test") {
     const testRouter = require("./controllers/test");
     app.use("/api/testing", testRouter);
 }
+
+app.get("/{*splat}", (_req, res) => {
+    res.sendFile(path.join(__dirname, "../frontend/dist/index.html"));
+});
 
 app.use(middleware.unknownEndpoint);
 app.use(middleware.errorHandler);
