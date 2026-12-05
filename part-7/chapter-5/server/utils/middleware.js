@@ -59,7 +59,7 @@ const errorHandler = (error, request, response, next) => {
         error.name === "TokenExpiredError"
     ) {
         return response.status(401).json({ error: "token invalid" });
-    } else if (error.name === "MongoServerError") {
+    } else if (error.name === "MongoServerError" && error.code === 11000) {
         return response
             .status(409)
             .json({ error: "User with this username already exists" });

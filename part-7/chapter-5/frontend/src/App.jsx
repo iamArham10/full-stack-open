@@ -6,6 +6,7 @@ import Blog from "./components/Blog";
 import BlogForm from "./components/BlogForm";
 import Blogs from "./components/Blogs";
 import LoginForm from "./components/LoginForm";
+import SignupForm from "./components/SignupForm";
 import ShowMessage from "./components/ShowMessage";
 import blogService from "./services/blogs";
 import { AppBar, Button, Container, Toolbar } from "@mui/material";
@@ -150,9 +151,22 @@ const App = () => {
                             </Button>
                         </>
                     ) : (
-                        <Button color="inherit" component={Link} to="/login">
-                            Login
-                        </Button>
+                        <>
+                            <Button
+                                color="inherit"
+                                component={Link}
+                                to="/login"
+                            >
+                                Login
+                            </Button>
+                            <Button
+                                color="inherit"
+                                component={Link}
+                                to="/register"
+                            >
+                                Register
+                            </Button>
+                        </>
                     )}
                 </Toolbar>
             </AppBar>
@@ -175,6 +189,10 @@ const App = () => {
                                 showMessage={showMessage}
                             />
                         }
+                    />
+                    <Route
+                        path="/register"
+                        element={<SignupForm showMessage={showMessage} />}
                     />
                     <Route
                         path="/blogs/:id"
