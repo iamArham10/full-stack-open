@@ -13,9 +13,9 @@ test("New blog form calls event handler with right details", async () => {
     const onAddMock = vi.fn();
     render(<BlogForm onAdd={onAddMock} />);
 
-    const titleInput = screen.getByPlaceholderText("title");
-    const authorInput = screen.getByPlaceholderText("author");
-    const urlInput = screen.getByPlaceholderText("url");
+    const titleInput = screen.getByLabelText("title");
+    const authorInput = screen.getByLabelText("author");
+    const urlInput = screen.getByLabelText("url");
     const submitButton = screen.getByText("add");
 
     await user.type(titleInput, newBlog.title);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import signUpService from "../services/signup";
+import signUpService from "./signup";
 import { useNavigate } from "react-router-dom";
 
 export default function SignupForm({ showMessage }) {

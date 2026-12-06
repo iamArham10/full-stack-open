@@ -1,5 +1,5 @@
 import { useState } from "react";
-import loginService from "../services/login";
+import loginService from "./login";
 
 export default function LoginForm({ onLogin, showMessage }) {
     const [username, setUsername] = useState("");

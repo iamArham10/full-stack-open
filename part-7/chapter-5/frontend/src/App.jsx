@@ -2,13 +2,13 @@
 import { useState, useEffect } from "react";
 import { Link, useMatch, Route, Routes, useNavigate } from "react-router-dom";
 
-import Blog from "./components/Blog";
-import BlogForm from "./components/BlogForm";
-import Blogs from "./components/Blogs";
-import LoginForm from "./components/LoginForm";
-import SignupForm from "./components/SignupForm";
+import Blog from "./features/blogs/Blog";
+import BlogForm from "./features/blogs/BlogForm";
+import Blogs from "./features/blogs/Blogs";
+import LoginForm from "./features/auth/LoginForm";
+import SignupForm from "./features/auth/SignupForm";
 import ShowMessage from "./components/ShowMessage";
-import blogService from "./services/blogs";
+import blogService from "./features/blogs/blogs";
 import { AppBar, Button, Container, Toolbar } from "@mui/material";
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
