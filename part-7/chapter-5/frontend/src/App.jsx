@@ -9,9 +9,20 @@ import LoginForm from "./features/auth/LoginForm";
 import SignupForm from "./features/auth/SignupForm";
 import ShowMessage from "./components/ShowMessage";
 import blogService from "./features/blogs/blogs";
-import { AppBar, Button, Container, Toolbar } from "@mui/material";
+import {
+    AppBar,
+    Tooltip,
+    Avatar,
+    Button,
+    Container,
+    Toolbar,
+    IconButton,
+    Menu,
+    MenuItem,
+} from "@mui/material";
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
+import { deepOrange } from "@mui/material/colors";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 const MESSAGE_TIMEOUT_MS = 3000;
@@ -21,6 +32,7 @@ const App = () => {
     const [user, setUser] = useState(null);
     const [message, setMessage] = useState("");
     const [messageType, setMessageType] = useState("");
+    const [profileMenu, setProfileMenu] = useState(null);
     const navigate = useNavigate();
 
     const blogMatch = useMatch("/blogs/:id");
@@ -145,10 +157,24 @@ const App = () => {
                             >
                                 Create a new blog
                             </Button>
-
-                            <Button color="inherit" onClick={handleLogout}>
-                                Logout
-                            </Button>
+                            <IconButton
+                                onClick={(event) =>
+                                    setProfileMenu(event.currentTarget)
+                                }
+                            >
+                                <Avatar sx={{ bgcolor: deepOrange[500] }}>
+                                    {user.username?.[0]?.toUpperCase()}
+                                </Avatar>
+                            </IconButton>
+                            <Menu
+                                anchorEl={profileMenu}
+                                open={Boolean(profileMenu)}
+                                onClose={() => setProfileMenu(null)}
+                            >
+                                <MenuItem onClick={handleLogout}>
+                                    Logout
+                                </MenuItem>
+                            </Menu>
                         </>
                     ) : (
                         <>
