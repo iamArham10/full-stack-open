@@ -1,12 +1,14 @@
 import { useState } from "react";
 import signUpService from "./signup";
 import { useNavigate } from "react-router-dom";
+import { useNotificationActions } from "../../stores/notificationStore";
 
-export default function SignupForm({ showMessage }) {
+export default function SignupForm() {
     const [username, setUsername] = useState("");
     const [name, setName] = useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
+    const { showMessage } = useNotificationActions();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -19,13 +21,13 @@ export default function SignupForm({ showMessage }) {
 
             showMessage(
                 "Sign up Successfull, you can now login with these credentials",
-                "success",
+                false,
             );
             navigate("/login");
         } catch (error) {
             const errorMessage =
                 error.response?.data?.error || "There was an error, try again";
-            showMessage(errorMessage, "error");
+            showMessage(errorMessage, true);
             setPassword("");
         }
     };
