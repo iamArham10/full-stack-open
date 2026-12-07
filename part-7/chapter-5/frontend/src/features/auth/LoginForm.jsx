@@ -1,9 +1,11 @@
 import { useState } from "react";
 import loginService from "./login";
+import { useNotificationActions } from "../../stores/notificationStore";
 
-export default function LoginForm({ onLogin, showMessage }) {
+export default function LoginForm({ onLogin }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const { showMessage } = useNotificationActions();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
@@ -13,7 +15,7 @@ export default function LoginForm({ onLogin, showMessage }) {
             setUsername("");
             setPassword("");
         } catch {
-            showMessage("Wrong Credentials", "error");
+            showMessage("Wrong Credentials", true);
         }
     };
 
