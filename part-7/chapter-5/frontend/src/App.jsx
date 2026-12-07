@@ -23,15 +23,14 @@ import {
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
+import { useNotificationActions } from "./stores/notificationStore";
 
 const USER_STORAGE_KEY = "blogUserLogin";
-const MESSAGE_TIMEOUT_MS = 3000;
 
 const App = () => {
     const [blogs, setBlogs] = useState([]);
     const [user, setUser] = useState(null);
-    const [message, setMessage] = useState("");
-    const [messageType, setMessageType] = useState("");
+    const notificationActions = useNotificationActions();
     const [profileMenu, setProfileMenu] = useState(null);
     const navigate = useNavigate();
 
@@ -52,15 +51,6 @@ const App = () => {
         setUser(parsedUser);
         blogService.setToken(parsedUser.token);
     }, []);
-
-    const showMessage = (text, type) => {
-        setMessage(text);
-        setMessageType(type);
-        setTimeout(() => {
-            setMessage("");
-            setMessageType("");
-        }, MESSAGE_TIMEOUT_MS);
-    };
 
     const replaceBlog = (updatedBlog) => {
         setBlogs((current) =>
@@ -104,13 +94,13 @@ const App = () => {
             setBlogs((current) => current.concat(createdBlog));
             navigate("/");
         } catch {
-            showMessage("Can't create a blog now", "error");
+            notificationActions.showMessage("Can't create a blog now", true);
         }
     };
 
     const handleBlogLike = async (blog) => {
         if (!user) {
-            showMessage("Login to like the blog", "error");
+            notificationActions.showMessage("Login to like the blog", true);
             return;
         }
 
@@ -124,7 +114,7 @@ const App = () => {
             });
             replaceBlog(updatedBlog);
         } catch {
-            showMessage("Can't like this blog", "error");
+            notificationActions.showMessage("Can't like this blog", true);
         }
     };
 
@@ -134,7 +124,7 @@ const App = () => {
             setBlogs((current) => current.filter((b) => b.id !== blog.id));
             navigate("/");
         } catch {
-            showMessage("Can't delete this blog", "error");
+            notificationActions.showMessage("Can't delete this blog", true);
         }
     };
 
@@ -199,7 +189,7 @@ const App = () => {
 
             <br />
             <ErrorBoundry>
-                <Notification message={message} type={messageType} />
+                <Notification />
 
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
@@ -209,17 +199,9 @@ const App = () => {
                     />
                     <Route
                         path="/login"
-                        element={
-                            <LoginForm
-                                onLogin={handleLogin}
-                                showMessage={showMessage}
-                            />
-                        }
+                        element={<LoginForm onLogin={handleLogin} />}
                     />
-                    <Route
-                        path="/register"
-                        element={<SignupForm showMessage={showMessage} />}
-                    />
+                    <Route path="/register" element={<SignupForm />} />
                     <Route
                         path="/blogs/:id"
                         element={
