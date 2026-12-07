@@ -1,5 +1,5 @@
 import { Alert } from "@mui/material";
-export default function ShowMessage({ message, type = "notError" }) {
+export default function Notification({ message, type = "notError" }) {
     if (message === "") {
         return null;
     }

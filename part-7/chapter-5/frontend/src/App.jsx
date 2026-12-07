@@ -7,7 +7,7 @@ import BlogForm from "./features/blogs/BlogForm";
 import Blogs from "./features/blogs/Blogs";
 import LoginForm from "./features/auth/LoginForm";
 import SignupForm from "./features/auth/SignupForm";
-import ShowMessage from "./components/ShowMessage";
+import Notification from "./components/Notification";
 import blogService from "./features/blogs/blogs";
 import {
     AppBar,
@@ -199,7 +199,7 @@ const App = () => {
 
             <br />
             <ErrorBoundry>
-                <ShowMessage message={message} type={messageType} />
+                <Notification message={message} type={messageType} />
 
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
