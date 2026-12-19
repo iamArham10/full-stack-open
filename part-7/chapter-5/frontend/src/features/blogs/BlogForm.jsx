@@ -1,5 +1,6 @@
 import { Button, TextField } from "@mui/material";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import NotificationContext from "../../context/notificationContext";
 
 const formStyle = {
     display: "flex",
@@ -12,9 +13,17 @@ export default function BlogForm({ onAdd }) {
     const [title, setTitle] = useState("");
     const [author, setAuthor] = useState("");
     const [url, setUrl] = useState("");
+    const {
+        notificationActions: { showMessage },
+    } = useContext(NotificationContext);
 
     const handleAddBlog = async (event) => {
         event.preventDefault();
+        if (!title.trim() || !author.trim() || !url.trim()) {
+            console.log("empty fields");
+            showMessage("Please fill all the fields first", true);
+            return;
+        }
         await onAdd({ title, author, url });
     };
 

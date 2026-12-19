@@ -1,9 +1,17 @@
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { NotificationContextProvider } from "./context/notificationContext";
 import App from "./App";
 
+const queryClient = new QueryClient();
+
 ReactDOM.createRoot(document.getElementById("root")).render(
-    <BrowserRouter>
-        <App />
-    </BrowserRouter>,
+    <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+            <NotificationContextProvider>
+                <App />
+            </NotificationContextProvider>
+        </BrowserRouter>
+    </QueryClientProvider>,
 );

@@ -1,5 +1,5 @@
 /* eslint-disable indent */
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import { Link, useMatch, Route, Routes, useNavigate } from "react-router-dom";
 
 import Blog from "./features/blogs/Blog";
@@ -23,15 +23,15 @@ import {
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
-import { useNotificationActions } from "./stores/notificationStore";
+import NotificationContext from "./context/notificationContext";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
 const App = () => {
     const [blogs, setBlogs] = useState([]);
     const [user, setUser] = useState(null);
-    const notificationActions = useNotificationActions();
     const [profileMenu, setProfileMenu] = useState(null);
+    const { notificationActions } = useContext(NotificationContext);
     const navigate = useNavigate();
 
     const blogMatch = useMatch("/blogs/:id");

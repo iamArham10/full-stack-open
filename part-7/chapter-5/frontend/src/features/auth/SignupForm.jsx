@@ -1,14 +1,16 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import signUpService from "./signup";
 import { useNavigate } from "react-router-dom";
-import { useNotificationActions } from "../../stores/notificationStore";
+import NotificationContext from "../../context/notificationContext";
 
 export default function SignupForm() {
     const [username, setUsername] = useState("");
     const [name, setName] = useState("");
     const [password, setPassword] = useState("");
     const navigate = useNavigate();
-    const { showMessage } = useNotificationActions();
+    const {
+        notificationActions: { showMessage },
+    } = useContext(NotificationContext);
 
     const handleSubmit = async (event) => {
         event.preventDefault();
