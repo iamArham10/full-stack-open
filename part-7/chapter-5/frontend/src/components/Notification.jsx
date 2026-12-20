@@ -1,9 +1,8 @@
 import { Alert } from "@mui/material";
-import NotificationContext from "../context/notificationContext";
-import { useContext } from "react";
+import { useNotification } from "../context/notificationContext";
 
 export default function Notification() {
-    const { message, isError } = useContext(NotificationContext);
+    const { message, isError } = useNotification();
 
     if (message === "") {
         return null;

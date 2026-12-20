@@ -1,6 +1,18 @@
 import { render, screen } from "@testing-library/react";
 import BlogForm from "./BlogForm";
 import userEvent from "@testing-library/user-event";
+import NotificationContext from "../../context/notificationContext";
+
+const NotificationProvider = ({ children }) => {
+    const showMessage = vi.fn();
+    return (
+        <NotificationContext.Provider
+            value={{ notificationActions: { showMessage } }}
+        >
+            {children}
+        </NotificationContext.Provider>
+    );
+};
 
 test("New blog form calls event handler with right details", async () => {
     const newBlog = {
@@ -11,7 +23,7 @@ test("New blog form calls event handler with right details", async () => {
 
     const user = userEvent.setup();
     const onAddMock = vi.fn();
-    render(<BlogForm onAdd={onAddMock} />);
+    render(<BlogForm onAdd={onAddMock} />, { wrapper: NotificationProvider });
 
     const titleInput = screen.getByLabelText("title");
     const authorInput = screen.getByLabelText("author");

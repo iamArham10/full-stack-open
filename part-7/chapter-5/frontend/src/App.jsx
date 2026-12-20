@@ -1,5 +1,5 @@
 /* eslint-disable indent */
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useMatch, Route, Routes, useNavigate } from "react-router-dom";
 
 import Blog from "./features/blogs/Blog";
@@ -23,7 +23,7 @@ import {
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
-import NotificationContext from "./context/notificationContext";
+import { useNotification } from "./context/notificationContext";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
@@ -31,7 +31,7 @@ const App = () => {
     const [blogs, setBlogs] = useState([]);
     const [user, setUser] = useState(null);
     const [profileMenu, setProfileMenu] = useState(null);
-    const { notificationActions } = useContext(NotificationContext);
+    const { notificationActions } = useNotification();
     const navigate = useNavigate();
 
     const blogMatch = useMatch("/blogs/:id");
@@ -52,7 +52,7 @@ const App = () => {
         blogService.setToken(parsedUser.token);
     }, []);
 
-    const replaceBlog = (updatedBlog) => {
+    const replaceBlog = useCallback((updatedBlog) => {
         setBlogs((current) =>
             current.map((blog) =>
                 blog.id === updatedBlog.id
@@ -65,7 +65,7 @@ const App = () => {
                     : blog,
             ),
         );
-    };
+    }, []);
 
     const handleLogin = (loggedInUser) => {
         window.localStorage.setItem(
@@ -98,35 +98,41 @@ const App = () => {
         }
     };
 
-    const handleBlogLike = async (blog) => {
-        if (!user) {
-            notificationActions.showMessage("Login to like the blog", true);
-            return;
-        }
+    const handleBlogLike = useCallback(
+        async (blog) => {
+            if (!user) {
+                notificationActions.showMessage("Login to like the blog", true);
+                return;
+            }
 
-        try {
-            const updatedBlog = await blogService.updateBlog({
-                id: blog.id,
-                title: blog.title,
-                author: blog.author,
-                url: blog.url,
-                likes: blog.likes + 1,
-            });
-            replaceBlog(updatedBlog);
-        } catch {
-            notificationActions.showMessage("Can't like this blog", true);
-        }
-    };
+            try {
+                const updatedBlog = await blogService.updateBlog({
+                    id: blog.id,
+                    title: blog.title,
+                    author: blog.author,
+                    url: blog.url,
+                    likes: blog.likes + 1,
+                });
+                replaceBlog(updatedBlog);
+            } catch {
+                notificationActions.showMessage("Can't like this blog", true);
+            }
+        },
+        [user, notificationActions, replaceBlog],
+    );
 
-    const handleBlogDelete = async (blog) => {
-        try {
-            await blogService.deleteBlog(blog.id);
-            setBlogs((current) => current.filter((b) => b.id !== blog.id));
-            navigate("/");
-        } catch {
-            notificationActions.showMessage("Can't delete this blog", true);
-        }
-    };
+    const handleBlogDelete = useCallback(
+        async (blog) => {
+            try {
+                await blogService.deleteBlog(blog.id);
+                setBlogs((current) => current.filter((b) => b.id !== blog.id));
+                navigate("/");
+            } catch {
+                notificationActions.showMessage("Can't delete this blog", true);
+            }
+        },
+        [notificationActions, navigate],
+    );
 
     return (
         <Container>

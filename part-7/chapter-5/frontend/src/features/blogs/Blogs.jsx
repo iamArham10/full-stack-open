@@ -7,9 +7,10 @@ import {
     TableHead,
     TableRow,
 } from "@mui/material";
+import React from "react";
 import { Link } from "react-router-dom";
 
-export default function Blogs({ blogs }) {
+function Blogs({ blogs }) {
     return (
         <>
             <h2>Blogs</h2>
@@ -36,3 +37,5 @@ export default function Blogs({ blogs }) {
         </>
     );
 }
+
+export default React.memo(Blogs);

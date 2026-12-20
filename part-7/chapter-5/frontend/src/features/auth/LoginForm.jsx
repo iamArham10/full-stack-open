@@ -1,13 +1,13 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import loginService from "./login";
-import NotificationContext from "../../context/notificationContext";
+import { useNotification } from "../../context/notificationContext";
 
 export default function LoginForm({ onLogin }) {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const {
         notificationActions: { showMessage },
-    } = useContext(NotificationContext);
+    } = useNotification();
 
     const handleSubmit = async (event) => {
         event.preventDefault();

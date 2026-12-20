@@ -1,6 +1,6 @@
 import { Button, TextField } from "@mui/material";
-import { useContext, useState } from "react";
-import NotificationContext from "../../context/notificationContext";
+import { useState } from "react";
+import { useNotification } from "../../context/notificationContext";
 
 const formStyle = {
     display: "flex",
@@ -15,7 +15,7 @@ export default function BlogForm({ onAdd }) {
     const [url, setUrl] = useState("");
     const {
         notificationActions: { showMessage },
-    } = useContext(NotificationContext);
+    } = useNotification();
 
     const handleAddBlog = async (event) => {
         event.preventDefault();

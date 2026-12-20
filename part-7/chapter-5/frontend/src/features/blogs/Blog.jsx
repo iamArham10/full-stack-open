@@ -1,5 +1,5 @@
 import { Box, Button, Paper, Stack } from "@mui/material";
-import { useState } from "react";
+import React, { useState } from "react";
 
 const Blog = ({ blog, user, onLike, onDelete }) => {
     const [visible, setVisible] = useState(false);
@@ -101,4 +101,4 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
     );
 };
 
-export default Blog;
+export default React.memo(Blog);

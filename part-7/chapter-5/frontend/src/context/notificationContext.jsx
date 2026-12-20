@@ -1,39 +1,58 @@
-import { createContext, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 
 const NotificationContext = createContext();
 
 export default NotificationContext;
 
-let TIMEOUT_ID = null;
 const NOTIFICATION_TIME_MS = 3000;
 
 export const NotificationContextProvider = (props) => {
     const [message, setMessage] = useState("");
     const [isError, setIsError] = useState(false);
+    const timeoutRef = useRef(null);
 
-    const showMessage = (message, isError = false) => {
-        if (TIMEOUT_ID) {
-            clearTimeout(TIMEOUT_ID);
-            TIMEOUT_ID = null;
+    useEffect(() => {
+        return () => {
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
+        };
+    }, []);
+
+    const showMessage = useCallback((message, isError = false) => {
+        if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
         }
 
         setMessage(message);
         setIsError(isError);
 
-        TIMEOUT_ID = setTimeout(() => {
+        timeoutRef.current = setTimeout(() => {
             setMessage("");
             setIsError(false);
-            TIMEOUT_ID = null;
+            timeoutRef.current = null;
         }, NOTIFICATION_TIME_MS);
-    };
+    }, []);
 
-    const value = {
-        message,
-        isError,
-        notificationActions: {
-            showMessage,
-        },
-    };
+    const notificationActions = useMemo(() => ({ showMessage }), [showMessage]);
+
+    const value = useMemo(
+        () => ({
+            message,
+            isError,
+            notificationActions,
+        }),
+        [message, isError, notificationActions],
+    );
 
     return (
         <NotificationContext.Provider value={value}>
@@ -41,3 +60,14 @@ export const NotificationContextProvider = (props) => {
         </NotificationContext.Provider>
     );
 };
+
+export function useNotification() {
+    const ctx = useContext(NotificationContext);
+    if (ctx === undefined) {
+        throw new Error(
+            "UseNotification must be inside the <NotificationProvider>",
+        );
+    }
+
+    return ctx;
+}
