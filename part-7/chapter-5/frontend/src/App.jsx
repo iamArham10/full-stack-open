@@ -8,10 +8,9 @@ import Blogs from "./features/blogs/Blogs";
 import LoginForm from "./features/auth/LoginForm";
 import SignupForm from "./features/auth/SignupForm";
 import Notification from "./components/Notification";
-import blogService from "./features/blogs/blogs";
+
 import {
     AppBar,
-    Tooltip,
     Avatar,
     Button,
     Container,
@@ -24,15 +23,19 @@ import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
 import { useNotificationActions } from "./stores/notificationStore";
+import { useBlogs, useBlogsActions } from "./stores/blogStore";
+import blogService from "../src/features/blogs/blogs.js";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
 const App = () => {
-    const [blogs, setBlogs] = useState([]);
     const [user, setUser] = useState(null);
     const notificationActions = useNotificationActions();
     const [profileMenu, setProfileMenu] = useState(null);
     const navigate = useNavigate();
+    const blogs = useBlogs();
+    const { initialize, createBlog, updateBlog, deleteBlog } =
+        useBlogsActions();
 
     const blogMatch = useMatch("/blogs/:id");
     const selectedBlog = blogMatch
@@ -40,8 +43,8 @@ const App = () => {
         : null;
 
     useEffect(() => {
-        blogService.getAll().then(setBlogs);
-    }, []);
+        initialize();
+    }, [initialize]);
 
     useEffect(() => {
         const savedUser = window.localStorage.getItem(USER_STORAGE_KEY);
@@ -51,21 +54,6 @@ const App = () => {
         setUser(parsedUser);
         blogService.setToken(parsedUser.token);
     }, []);
-
-    const replaceBlog = (updatedBlog) => {
-        setBlogs((current) =>
-            current.map((blog) =>
-                blog.id === updatedBlog.id
-                    ? {
-                          ...updatedBlog,
-                          user: updatedBlog.user?.username
-                              ? updatedBlog.user
-                              : blog.user,
-                      }
-                    : blog,
-            ),
-        );
-    };
 
     const handleLogin = (loggedInUser) => {
         window.localStorage.setItem(
@@ -86,12 +74,7 @@ const App = () => {
 
     const handleBlogAdd = async ({ title, author, url }) => {
         try {
-            const createdBlog = await blogService.createBlog({
-                title,
-                author,
-                url,
-            });
-            setBlogs((current) => current.concat(createdBlog));
+            await createBlog({ title, author, url });
             navigate("/");
         } catch {
             notificationActions.showMessage("Can't create a blog now", true);
@@ -105,14 +88,7 @@ const App = () => {
         }
 
         try {
-            const updatedBlog = await blogService.updateBlog({
-                id: blog.id,
-                title: blog.title,
-                author: blog.author,
-                url: blog.url,
-                likes: blog.likes + 1,
-            });
-            replaceBlog(updatedBlog);
+            await updateBlog(blog.id, { likes: blog.likes + 1 });
         } catch {
             notificationActions.showMessage("Can't like this blog", true);
         }
@@ -120,8 +96,7 @@ const App = () => {
 
     const handleBlogDelete = async (blog) => {
         try {
-            await blogService.deleteBlog(blog.id);
-            setBlogs((current) => current.filter((b) => b.id !== blog.id));
+            await deleteBlog(blog.id);
             navigate("/");
         } catch {
             notificationActions.showMessage("Can't delete this blog", true);

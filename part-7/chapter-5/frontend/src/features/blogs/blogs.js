@@ -21,19 +21,14 @@ const getAll = async () => {
     return response.data;
 };
 
-const updateBlog = async ({ title, author, url, likes, id }) => {
+const updateBlog = async (blogUpdates) => {
     const config = {
         headers: { Authorization: token },
     };
 
     const response = await axios.put(
-        `${baseUrl}/${id}`,
-        {
-            title,
-            author,
-            url,
-            likes,
-        },
+        `${baseUrl}/${blogUpdates.blogId}`,
+        blogUpdates,
         config,
     );
 

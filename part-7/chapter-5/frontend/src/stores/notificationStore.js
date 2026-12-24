@@ -4,7 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 const MESSAGE_TIMEOUT_MS = 3000;
 let timeoutId = null;
 
-export const useNotificationStore = create((set) => ({
+export const useNotificationStore = create((set, get) => ({
     message: "",
     isError: false,
     actions: {
@@ -13,9 +13,10 @@ export const useNotificationStore = create((set) => ({
                 clearTimeout(timeoutId);
             }
 
+            set({ message: message, isError: isError });
+
             timeoutId = setTimeout(() => {
-                set({ message: message, isError: isError });
-                timeoutId = null;
+                get().actions.clearMessage();
             }, MESSAGE_TIMEOUT_MS);
         },
 
