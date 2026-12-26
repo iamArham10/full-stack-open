@@ -218,6 +218,7 @@ describe("when there are initially some blogs are saved", () => {
 
             const response = await api
                 .put(`/api/blogs/${blogToUpdate.id}`)
+                .set("Authorization", `Bearer ${token}`)
                 .send({ likes: currentLikes + 1 })
                 .expect(200);
 
@@ -225,6 +226,18 @@ describe("when there are initially some blogs are saved", () => {
 
             const updatedBlog = await api.get(`/api/blogs/${blogToUpdate.id}`);
             assert.strictEqual(updatedBlog.body.likes, currentLikes + 1);
+        });
+
+        test("fails with status code 401 without a token", async () => {
+            const [blog] = await helper.blogsInDB();
+
+            await api
+                .put(`/api/blogs/${blog.id}`)
+                .send({ likes: blog.likes + 1 })
+                .expect(401);
+
+            const response = await api.get(`/api/blogs/${blog.id}`);
+            assert.strictEqual(response.body.likes, blog.likes);
         });
     });
 

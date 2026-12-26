@@ -1,14 +1,42 @@
 import { Box, Button, Paper, Stack } from "@mui/material";
 import React, { useState } from "react";
+import { useBlogs } from "../../context/blogContext";
+import { useNotification } from "../../context/notificationContext";
+import { useNavigate } from "react-router-dom";
 
-const Blog = ({ blog, user, onLike, onDelete }) => {
+const Blog = ({ blog, user }) => {
+    const navigate = useNavigate();
+    const { notificationActions } = useNotification();
+
     const [visible, setVisible] = useState(false);
+    const { actions: blogActions } = useBlogs();
 
     const canDelete = blog.user && user && blog.user.username === user.username;
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
-            onDelete(blog);
+            try {
+                await blogActions.deleteBlog(blog.id);
+                navigate("/");
+            } catch {
+                notificationActions.showMessage(
+                    "Can't delete the blog right now",
+                    true,
+                );
+            }
+        }
+    };
+
+    const handleLike = async () => {
+        try {
+            await blogActions.updateBlog(blog.id, {
+                likes: blog.likes + 1,
+            });
+        } catch {
+            notificationActions.showMessage(
+                "Can't like the blog right now",
+                true,
+            );
         }
     };
 
@@ -22,14 +50,17 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
             <Stack
                 className="blogSummary"
                 direction="row"
-                alignItems="center"
-                gap={1.5}
+                sx={{ gap: 2, alignItems: "center" }}
             >
                 <Box component="span" sx={{ lineHeight: 1 }}>
-                    {blog.title}
+                    &quot;{blog.title}&quot;
                 </Box>
-                <Box component="span" sx={{ lineHeight: 1 }}>
-                    {blog.author}
+
+                <Box
+                    component="span"
+                    sx={{ lineHeight: 1, textTransform: "capitalize" }}
+                >
+                    By {blog.author}
                 </Box>
                 <Button
                     className="view-button"
@@ -52,8 +83,13 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
 
             {visible && (
                 <Stack className="blogDetail" spacing={1.5} sx={{ mt: 2 }}>
-                    <Box>{blog.url}</Box>
-                    <Stack direction="row" alignItems="center" gap={1.5}>
+                    <Box>
+                        <em>URL:</em> {blog.url}
+                    </Box>
+                    <Stack
+                        direction="row"
+                        sx={{ alignItems: "center", gap: 2 }}
+                    >
                         <Box component="span" sx={{ lineHeight: 1 }}>
                             likes: {blog.likes}
                         </Box>
@@ -70,7 +106,7 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
                                     fontSize: "0.75rem",
                                     lineHeight: 1.2,
                                 }}
-                                onClick={() => onLike(blog)}
+                                onClick={handleLike}
                             >
                                 like
                             </Button>
@@ -94,7 +130,6 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
                             </Button>
                         )}
                     </Stack>
-                    <Box>{blog.user?.name}</Box>
                 </Stack>
             )}
         </Paper>

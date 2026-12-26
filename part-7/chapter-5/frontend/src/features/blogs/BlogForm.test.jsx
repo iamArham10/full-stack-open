@@ -2,15 +2,25 @@ import { render, screen } from "@testing-library/react";
 import BlogForm from "./BlogForm";
 import userEvent from "@testing-library/user-event";
 import NotificationContext from "../../context/notificationContext";
+import { BlogContext } from "../../context/blogContext";
+import { MemoryRouter } from "react-router-dom";
 
-const NotificationProvider = ({ children }) => {
-    const showMessage = vi.fn();
+const showMessage = vi.fn();
+const onAddMock = vi.fn();
+
+const Providers = ({ children }) => {
     return (
-        <NotificationContext.Provider
-            value={{ notificationActions: { showMessage } }}
-        >
-            {children}
-        </NotificationContext.Provider>
+        <MemoryRouter>
+            <NotificationContext.Provider
+                value={{ notificationActions: { showMessage } }}
+            >
+                <BlogContext.Provider
+                    value={{ actions: { addBlog: onAddMock } }}
+                >
+                    {children}
+                </BlogContext.Provider>
+            </NotificationContext.Provider>
+        </MemoryRouter>
     );
 };
 
@@ -22,8 +32,7 @@ test("New blog form calls event handler with right details", async () => {
     };
 
     const user = userEvent.setup();
-    const onAddMock = vi.fn();
-    render(<BlogForm onAdd={onAddMock} />, { wrapper: NotificationProvider });
+    render(<BlogForm />, { wrapper: Providers });
 
     const titleInput = screen.getByLabelText("title");
     const authorInput = screen.getByLabelText("author");

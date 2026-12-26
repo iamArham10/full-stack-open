@@ -78,7 +78,7 @@ blogRouter.delete("/:id", userExtractor, async (request, response, next) => {
     }
 });
 
-blogRouter.put("/:id", async (request, response, next) => {
+blogRouter.put("/:id", userExtractor, async (request, response, next) => {
     try {
         const { title, author, url, likes } = request.body;
 

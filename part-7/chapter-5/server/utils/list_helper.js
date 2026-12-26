@@ -44,7 +44,7 @@ function mostLikes(blogs) {
     for (const blog of blogs) {
         countMap.set(
             blog.author,
-            (countMap.get(blog.authir) || 0) + blog.likes,
+            (countMap.get(blog.author) || 0) + blog.likes,
         );
     }
 

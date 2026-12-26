@@ -1,6 +1,8 @@
 import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 import { useNotification } from "../../context/notificationContext";
+import { useBlogs } from "../../context/blogContext";
+import { useNavigate } from "react-router-dom";
 
 const formStyle = {
     display: "flex",
@@ -9,13 +11,16 @@ const formStyle = {
     gap: "0.5rem",
 };
 
-export default function BlogForm({ onAdd }) {
+export default function BlogForm() {
     const [title, setTitle] = useState("");
     const [author, setAuthor] = useState("");
     const [url, setUrl] = useState("");
+    const navigate = useNavigate();
     const {
         notificationActions: { showMessage },
     } = useNotification();
+
+    const { actions: blogActions } = useBlogs();
 
     const handleAddBlog = async (event) => {
         event.preventDefault();
@@ -24,7 +29,13 @@ export default function BlogForm({ onAdd }) {
             showMessage("Please fill all the fields first", true);
             return;
         }
-        await onAdd({ title, author, url });
+
+        try {
+            await blogActions.addBlog({ title, author, url });
+            navigate("/");
+        } catch {
+            showMessage("Can't create blog right now", true);
+        }
     };
 
     return (

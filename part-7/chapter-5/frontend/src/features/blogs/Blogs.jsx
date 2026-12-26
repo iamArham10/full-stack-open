@@ -28,7 +28,9 @@ function Blogs({ blogs }) {
                                 <TableCell>
                                     <Link to={`/blogs/${b.id}`}>{b.title}</Link>
                                 </TableCell>
-                                <TableCell>{b.author}</TableCell>
+                                <TableCell sx={{ textTransform: "capitalize" }}>
+                                    {b.author}
+                                </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>

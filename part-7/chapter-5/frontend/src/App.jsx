@@ -1,5 +1,5 @@
 /* eslint-disable indent */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Link, useMatch, Route, Routes, useNavigate } from "react-router-dom";
 
 import Blog from "./features/blogs/Blog";
@@ -11,7 +11,6 @@ import Notification from "./components/Notification";
 import blogService from "./features/blogs/blogs";
 import {
     AppBar,
-    Tooltip,
     Avatar,
     Button,
     Container,
@@ -23,15 +22,19 @@ import {
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
+import { useBlogs } from "./context/blogContext";
 import { useNotification } from "./context/notificationContext";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
 const App = () => {
-    const [blogs, setBlogs] = useState([]);
+    const { blogs, isLoading, actions: blogActions } = useBlogs();
     const [user, setUser] = useState(null);
+    const {
+        notificationActions: { showMessage },
+    } = useNotification();
+
     const [profileMenu, setProfileMenu] = useState(null);
-    const { notificationActions } = useNotification();
     const navigate = useNavigate();
 
     const blogMatch = useMatch("/blogs/:id");
@@ -40,7 +43,15 @@ const App = () => {
         : null;
 
     useEffect(() => {
-        blogService.getAll().then(setBlogs);
+        async function fetchBlogs() {
+            try {
+                await blogActions.initializeBlogs();
+            } catch {
+                showMessage("Can't fetch blogs right now", true);
+            }
+        }
+
+        fetchBlogs();
     }, []);
 
     useEffect(() => {
@@ -50,21 +61,6 @@ const App = () => {
         const parsedUser = JSON.parse(savedUser);
         setUser(parsedUser);
         blogService.setToken(parsedUser.token);
-    }, []);
-
-    const replaceBlog = useCallback((updatedBlog) => {
-        setBlogs((current) =>
-            current.map((blog) =>
-                blog.id === updatedBlog.id
-                    ? {
-                          ...updatedBlog,
-                          user: updatedBlog.user?.username
-                              ? updatedBlog.user
-                              : blog.user,
-                      }
-                    : blog,
-            ),
-        );
     }, []);
 
     const handleLogin = (loggedInUser) => {
@@ -83,56 +79,6 @@ const App = () => {
         blogService.setToken(null);
         navigate("/");
     };
-
-    const handleBlogAdd = async ({ title, author, url }) => {
-        try {
-            const createdBlog = await blogService.createBlog({
-                title,
-                author,
-                url,
-            });
-            setBlogs((current) => current.concat(createdBlog));
-            navigate("/");
-        } catch {
-            notificationActions.showMessage("Can't create a blog now", true);
-        }
-    };
-
-    const handleBlogLike = useCallback(
-        async (blog) => {
-            if (!user) {
-                notificationActions.showMessage("Login to like the blog", true);
-                return;
-            }
-
-            try {
-                const updatedBlog = await blogService.updateBlog({
-                    id: blog.id,
-                    title: blog.title,
-                    author: blog.author,
-                    url: blog.url,
-                    likes: blog.likes + 1,
-                });
-                replaceBlog(updatedBlog);
-            } catch {
-                notificationActions.showMessage("Can't like this blog", true);
-            }
-        },
-        [user, notificationActions, replaceBlog],
-    );
-
-    const handleBlogDelete = useCallback(
-        async (blog) => {
-            try {
-                await blogService.deleteBlog(blog.id);
-                setBlogs((current) => current.filter((b) => b.id !== blog.id));
-                navigate("/");
-            } catch {
-                notificationActions.showMessage("Can't delete this blog", true);
-            }
-        },
-        [notificationActions, navigate],
-    );
 
     return (
         <Container>
@@ -199,10 +145,7 @@ const App = () => {
 
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
-                    <Route
-                        path="/create-blog"
-                        element={<BlogForm onAdd={handleBlogAdd} />}
-                    />
+                    <Route path="/create-blog" element={<BlogForm />} />
                     <Route
                         path="/login"
                         element={<LoginForm onLogin={handleLogin} />}
@@ -211,13 +154,10 @@ const App = () => {
                     <Route
                         path="/blogs/:id"
                         element={
-                            selectedBlog ? (
-                                <Blog
-                                    blog={selectedBlog}
-                                    user={user}
-                                    onLike={handleBlogLike}
-                                    onDelete={handleBlogDelete}
-                                />
+                            isLoading ? (
+                                "loading Blog"
+                            ) : selectedBlog ? (
+                                <Blog blog={selectedBlog} user={user} />
                             ) : (
                                 <p>Blog not found</p>
                             )
