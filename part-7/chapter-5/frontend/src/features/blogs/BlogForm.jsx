@@ -1,5 +1,8 @@
 import { Button, TextField } from "@mui/material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useBlogsActions } from "../../stores/blogStore";
+import { useNotificationActions } from "../../stores/notificationStore";
 
 const formStyle = {
     display: "flex",
@@ -8,14 +11,22 @@ const formStyle = {
     gap: "0.5rem",
 };
 
-export default function BlogForm({ onAdd }) {
+export default function BlogForm() {
     const [title, setTitle] = useState("");
     const [author, setAuthor] = useState("");
     const [url, setUrl] = useState("");
+    const navigate = useNavigate();
+    const { createBlog } = useBlogsActions();
+    const { showMessage } = useNotificationActions();
 
     const handleAddBlog = async (event) => {
         event.preventDefault();
-        await onAdd({ title, author, url });
+        try {
+            await createBlog({ title, author, url });
+            navigate("/");
+        } catch {
+            showMessage("Can't create blog right now");
+        }
     };
 
     return (

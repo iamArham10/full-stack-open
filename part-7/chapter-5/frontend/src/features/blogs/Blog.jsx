@@ -1,14 +1,38 @@
 import { Box, Button, Paper, Stack } from "@mui/material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useBlogsActions } from "../../stores/blogStore";
+import { useNotificationActions } from "../../stores/notificationStore";
 
-const Blog = ({ blog, user, onLike, onDelete }) => {
+const Blog = ({ blog, user }) => {
     const [visible, setVisible] = useState(false);
+    const { deleteBlog, updateBlog } = useBlogsActions();
+    const { showMessage } = useNotificationActions();
+    const navigate = useNavigate();
 
     const canDelete = blog.user && user && blog.user.username === user.username;
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
-            onDelete(blog);
+            try {
+                await deleteBlog(blog.id);
+                navigate("/");
+            } catch {
+                showMessage("Can't delete this blog", true);
+            }
+        }
+    };
+
+    const handleLike = async () => {
+        if (!user) {
+            showMessage("Please login to like the blog");
+            return;
+        }
+
+        try {
+            await updateBlog(blog.id, { likes: blog.likes + 1 });
+        } catch {
+            showMessage("Can't update blog right now");
         }
     };
 
@@ -22,8 +46,10 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
             <Stack
                 className="blogSummary"
                 direction="row"
-                alignItems="center"
-                gap={1.5}
+                sx={{
+                    alignItems: "center",
+                    gap: 1,
+                }}
             >
                 <Box component="span" sx={{ lineHeight: 1 }}>
                     {blog.title}
@@ -53,7 +79,10 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
             {visible && (
                 <Stack className="blogDetail" spacing={1.5} sx={{ mt: 2 }}>
                     <Box>{blog.url}</Box>
-                    <Stack direction="row" alignItems="center" gap={1.5}>
+                    <Stack
+                        direction="row"
+                        sx={{ alignItems: "center", gap: 1.5 }}
+                    >
                         <Box component="span" sx={{ lineHeight: 1 }}>
                             likes: {blog.likes}
                         </Box>
@@ -70,7 +99,7 @@ const Blog = ({ blog, user, onLike, onDelete }) => {
                                     fontSize: "0.75rem",
                                     lineHeight: 1.2,
                                 }}
-                                onClick={() => onLike(blog)}
+                                onClick={handleLike}
                             >
                                 like
                             </Button>

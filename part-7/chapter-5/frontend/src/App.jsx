@@ -72,37 +72,6 @@ const App = () => {
         navigate("/");
     };
 
-    const handleBlogAdd = async ({ title, author, url }) => {
-        try {
-            await createBlog({ title, author, url });
-            navigate("/");
-        } catch {
-            notificationActions.showMessage("Can't create a blog now", true);
-        }
-    };
-
-    const handleBlogLike = async (blog) => {
-        if (!user) {
-            notificationActions.showMessage("Login to like the blog", true);
-            return;
-        }
-
-        try {
-            await updateBlog(blog.id, { likes: blog.likes + 1 });
-        } catch {
-            notificationActions.showMessage("Can't like this blog", true);
-        }
-    };
-
-    const handleBlogDelete = async (blog) => {
-        try {
-            await deleteBlog(blog.id);
-            navigate("/");
-        } catch {
-            notificationActions.showMessage("Can't delete this blog", true);
-        }
-    };
-
     return (
         <Container>
             <AppBar position="static">
@@ -168,10 +137,7 @@ const App = () => {
 
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
-                    <Route
-                        path="/create-blog"
-                        element={<BlogForm onAdd={handleBlogAdd} />}
-                    />
+                    <Route path="/create-blog" element={<BlogForm />} />
                     <Route
                         path="/login"
                         element={<LoginForm onLogin={handleLogin} />}
@@ -181,12 +147,7 @@ const App = () => {
                         path="/blogs/:id"
                         element={
                             selectedBlog ? (
-                                <Blog
-                                    blog={selectedBlog}
-                                    user={user}
-                                    onLike={handleBlogLike}
-                                    onDelete={handleBlogDelete}
-                                />
+                                <Blog blog={selectedBlog} user={user} />
                             ) : (
                                 <p>Blog not found</p>
                             )
