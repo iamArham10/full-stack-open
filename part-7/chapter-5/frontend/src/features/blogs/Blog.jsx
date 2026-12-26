@@ -3,9 +3,11 @@ import React, { useState } from "react";
 import { useBlogs } from "../../context/blogContext";
 import { useNotification } from "../../context/notificationContext";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../../context/userContext";
 
-const Blog = ({ blog, user }) => {
+const Blog = ({ blog }) => {
     const navigate = useNavigate();
+    const { user } = useUser();
     const { notificationActions } = useNotification();
 
     const [visible, setVisible] = useState(false);

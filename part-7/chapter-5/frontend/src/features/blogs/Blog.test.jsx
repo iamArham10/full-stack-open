@@ -4,21 +4,25 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import NotificationContext from "../../context/notificationContext";
 import { BlogContext } from "../../context/blogContext";
+import { UserContext } from "../../context/userContext";
 
 const showMessage = vi.fn();
 const updateBlog = vi.fn();
+
 const Providers = ({ children }) => {
     return (
         <MemoryRouter>
-            <NotificationContext.Provider
-                value={{ notificationActions: { showMessage } }}
-            >
-                <BlogContext.Provider
-                    value={{ actions: { updateBlog: updateBlog } }}
+            <UserContext.Provider value={{ user: null }}>
+                <NotificationContext.Provider
+                    value={{ notificationActions: { showMessage } }}
                 >
-                    {children}
-                </BlogContext.Provider>
-            </NotificationContext.Provider>
+                    <BlogContext.Provider
+                        value={{ actions: { updateBlog: updateBlog } }}
+                    >
+                        {children}
+                    </BlogContext.Provider>
+                </NotificationContext.Provider>
+            </UserContext.Provider>
         </MemoryRouter>
     );
 };
@@ -66,9 +70,15 @@ test("authenticated users who are not the blog creator are shown only the like b
     const user = userEvent.setup();
 
     const loggedInUser = { username: "testuser", name: "testuser" };
-    const { container } = render(<Blog blog={blog} user={loggedInUser} />, {
-        wrapper: Providers,
-    });
+
+    const { container } = render(
+        <UserContext.Provider value={{ user: loggedInUser }}>
+            <Blog blog={blog} />
+        </UserContext.Provider>,
+        {
+            wrapper: Providers,
+        },
+    );
 
     await user.click(screen.getByRole("button", { name: "view" }));
 
@@ -118,7 +128,12 @@ test("test blog creator is also shown the delete button", async () => {
 
     const user = userEvent.setup();
 
-    render(<Blog blog={blog} user={loggedInUser} />, { wrapper: Providers });
+    render(
+        <UserContext.Provider value={{ user: loggedInUser }}>
+            <Blog blog={blog} />
+        </UserContext.Provider>,
+        { wrapper: Providers },
+    );
     await user.click(screen.getByRole("button", { name: "view" }));
 
     expect(screen.getByRole("button", { name: "remove" })).toBeVisible();
@@ -164,7 +179,12 @@ test("check if like is clicked twice, appropriate event handler is also called t
     const user = userEvent.setup();
 
     const loggedInUser = { username: "testuser", name: "testuser" };
-    render(<Blog blog={blog} user={loggedInUser} />, { wrapper: Providers });
+    render(
+        <UserContext.Provider value={{ user: loggedInUser }}>
+            <Blog blog={blog} />
+        </UserContext.Provider>,
+        { wrapper: Providers },
+    );
 
     const button = screen.getByText("view");
     await user.click(button);

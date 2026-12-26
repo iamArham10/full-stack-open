@@ -8,7 +8,6 @@ import Blogs from "./features/blogs/Blogs";
 import LoginForm from "./features/auth/LoginForm";
 import SignupForm from "./features/auth/SignupForm";
 import Notification from "./components/Notification";
-import blogService from "./features/blogs/blogs";
 import {
     AppBar,
     Avatar,
@@ -24,18 +23,17 @@ import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
 import { useBlogs } from "./context/blogContext";
 import { useNotification } from "./context/notificationContext";
-
-const USER_STORAGE_KEY = "blogUserLogin";
+import { useUser } from "./context/userContext";
 
 const App = () => {
     const { blogs, isLoading, actions: blogActions } = useBlogs();
-    const [user, setUser] = useState(null);
+    const { user, logout } = useUser();
     const {
         notificationActions: { showMessage },
     } = useNotification();
+    const navigate = useNavigate();
 
     const [profileMenu, setProfileMenu] = useState(null);
-    const navigate = useNavigate();
 
     const blogMatch = useMatch("/blogs/:id");
     const selectedBlog = blogMatch
@@ -53,32 +51,6 @@ const App = () => {
 
         fetchBlogs();
     }, []);
-
-    useEffect(() => {
-        const savedUser = window.localStorage.getItem(USER_STORAGE_KEY);
-        if (!savedUser) return;
-
-        const parsedUser = JSON.parse(savedUser);
-        setUser(parsedUser);
-        blogService.setToken(parsedUser.token);
-    }, []);
-
-    const handleLogin = (loggedInUser) => {
-        window.localStorage.setItem(
-            USER_STORAGE_KEY,
-            JSON.stringify(loggedInUser),
-        );
-        blogService.setToken(loggedInUser.token);
-        setUser(loggedInUser);
-        navigate("/");
-    };
-
-    const handleLogout = () => {
-        window.localStorage.removeItem(USER_STORAGE_KEY);
-        setUser(null);
-        blogService.setToken(null);
-        navigate("/");
-    };
 
     return (
         <Container>
@@ -113,7 +85,13 @@ const App = () => {
                                 open={Boolean(profileMenu)}
                                 onClose={() => setProfileMenu(null)}
                             >
-                                <MenuItem onClick={handleLogout}>
+                                <MenuItem
+                                    onClick={() => {
+                                        logout();
+                                        navigate("/");
+                                        setProfileMenu(null);
+                                    }}
+                                >
                                     Logout
                                 </MenuItem>
                             </Menu>
@@ -146,10 +124,7 @@ const App = () => {
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
                     <Route path="/create-blog" element={<BlogForm />} />
-                    <Route
-                        path="/login"
-                        element={<LoginForm onLogin={handleLogin} />}
-                    />
+                    <Route path="/login" element={<LoginForm />} />
                     <Route path="/register" element={<SignupForm />} />
                     <Route
                         path="/blogs/:id"
@@ -157,7 +132,7 @@ const App = () => {
                             isLoading ? (
                                 "loading Blog"
                             ) : selectedBlog ? (
-                                <Blog blog={selectedBlog} user={user} />
+                                <Blog blog={selectedBlog} />
                             ) : (
                                 <p>Blog not found</p>
                             )
