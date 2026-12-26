@@ -61,7 +61,10 @@ blogRouter.delete("/:id", userExtractor, async (request, response, next) => {
 
         const user = request.user;
 
-        if (!blogToDelete.user || blogToDelete.user.toString() !== user._id.toString()) {
+        if (
+            !blogToDelete.user ||
+            blogToDelete.user.toString() !== user._id.toString()
+        ) {
             return response
                 .status(403)
                 .json({ error: "only the creator can delete a blog" });

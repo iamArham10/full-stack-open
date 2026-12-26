@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import blogService from "../features/blogs/blogs.js";
+import blogService from "./blogs.js";
 
 const useBlogStore = create((set, get) => ({
     blogs: [],

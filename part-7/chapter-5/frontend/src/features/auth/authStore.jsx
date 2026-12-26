@@ -1,9 +1,9 @@
 import { create } from "zustand";
-import blogService from "../features/blogs/blogs.js";
+import blogService from "../blogs/blogs.js";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
-const UserStore = create((set) => ({
+const useAuthStore = create((set) => ({
     user: null,
     actions: {
         restoreUser: () => {
@@ -31,5 +31,5 @@ const UserStore = create((set) => ({
     },
 }));
 
-export const useUser = () => UserStore((state) => state.user);
-export const useUserActions = () => UserStore((state) => state.actions);
+export const useUser = () => useAuthStore((state) => state.user);
+export const useUserActions = () => useAuthStore((state) => state.actions);

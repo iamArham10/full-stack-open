@@ -1,7 +1,7 @@
 import { useState } from "react";
 import loginService from "./login";
 import { useNotificationActions } from "../../stores/notificationStore";
-import { useUserActions } from "../../stores/userStore";
+import { useUserActions } from "./authStore";
 import { useNavigate } from "react-router-dom";
 
 export default function LoginForm() {

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import blogService from "./blogs.js";
 
-vi.mock("../blogs/blogs.js", () => ({
+vi.mock("./blogs.js", () => ({
     default: {
         createBlog: vi.fn(),
     },

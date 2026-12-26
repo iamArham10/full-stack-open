@@ -2,14 +2,14 @@ import { render, screen } from "@testing-library/react";
 import Blog from "./Blog";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { useUser } from "../../stores/userStore";
+import { useUser } from "../auth/authStore";
 import blogService from "./blogs.js";
 
 const Providers = ({ children }) => {
     return <MemoryRouter>{children}</MemoryRouter>;
 };
 
-vi.mock("../../stores/userStore.jsx", () => ({
+vi.mock("../auth/authStore.jsx", () => ({
     useUser: vi.fn(),
 }));
 

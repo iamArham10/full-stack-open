@@ -1,7 +1,7 @@
 import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useBlogsActions } from "../../stores/blogStore";
+import { useBlogsActions } from "./blogStore";
 import { useNotificationActions } from "../../stores/notificationStore";
 
 const formStyle = {

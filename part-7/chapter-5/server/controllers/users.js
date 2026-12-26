@@ -35,12 +35,12 @@ userRouter.post("/", async (req, res, next) => {
 });
 
 userRouter.get("/", async (_req, res) => {
-    const users = await User.find({}).populate("blogs", {
-        url: 1,
-        title: 1,
-        author: 1,
+    const users = await User.find({});
+    const result = users.map((u) => {
+        const { blogs, ...rest } = u.toJSON();
+        return { ...rest, blogCount: blogs.length };
     });
-    res.json(users);
+    res.json(result);
 });
 
 module.exports = userRouter;

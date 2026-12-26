@@ -1,9 +1,9 @@
 import { Box, Button, Paper, Stack } from "@mui/material";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useBlogsActions } from "../../stores/blogStore";
+import { useBlogsActions } from "./blogStore";
 import { useNotificationActions } from "../../stores/notificationStore";
-import { useUser } from "../../stores/userStore";
+import { useUser } from "../auth/authStore";
 
 const Blog = ({ blog }) => {
     const [visible, setVisible] = useState(false);

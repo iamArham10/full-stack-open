@@ -21,8 +21,8 @@ import {
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
-import { useBlogs, useBlogsActions } from "./stores/blogStore";
-import { useUser, useUserActions } from "./stores/userStore.jsx";
+import { useBlogs, useBlogsActions } from "./features/blogs/blogStore";
+import { useUser, useUserActions } from "./features/auth/authStore";
 
 const App = () => {
     const user = useUser();
