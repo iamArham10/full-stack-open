@@ -22,14 +22,11 @@ import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
 import { useBlogs, useBlogsActions } from "./stores/blogStore";
-import blogService from "../src/features/blogs/blogs.js";
 import { useUser, useUserActions } from "./stores/userStore.jsx";
-
-const USER_STORAGE_KEY = "blogUserLogin";
 
 const App = () => {
     const user = useUser();
-    const { setUser } = useUserActions();
+    const { logout, restoreUser } = useUserActions();
     const [profileMenu, setProfileMenu] = useState(null);
     const navigate = useNavigate();
     const blogs = useBlogs();
@@ -45,30 +42,8 @@ const App = () => {
     }, [initialize]);
 
     useEffect(() => {
-        const savedUser = window.localStorage.getItem(USER_STORAGE_KEY);
-        if (!savedUser) return;
-
-        const parsedUser = JSON.parse(savedUser);
-        setUser(parsedUser);
-        blogService.setToken(parsedUser.token);
-    }, [setUser]);
-
-    const handleLogin = (loggedInUser) => {
-        window.localStorage.setItem(
-            USER_STORAGE_KEY,
-            JSON.stringify(loggedInUser),
-        );
-        blogService.setToken(loggedInUser.token);
-        setUser(loggedInUser);
-        navigate("/");
-    };
-
-    const handleLogout = () => {
-        window.localStorage.removeItem(USER_STORAGE_KEY);
-        setUser(null);
-        blogService.setToken(null);
-        navigate("/");
-    };
+        restoreUser();
+    }, [restoreUser]);
 
     return (
         <Container>
@@ -103,7 +78,13 @@ const App = () => {
                                 open={Boolean(profileMenu)}
                                 onClose={() => setProfileMenu(null)}
                             >
-                                <MenuItem onClick={handleLogout}>
+                                <MenuItem
+                                    onClick={() => {
+                                        logout();
+                                        setProfileMenu(null);
+                                        navigate("/");
+                                    }}
+                                >
                                     Logout
                                 </MenuItem>
                             </Menu>
@@ -136,10 +117,7 @@ const App = () => {
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
                     <Route path="/create-blog" element={<BlogForm />} />
-                    <Route
-                        path="/login"
-                        element={<LoginForm onLogin={handleLogin} />}
-                    />
+                    <Route path="/login" element={<LoginForm />} />
                     <Route path="/register" element={<SignupForm />} />
                     <Route
                         path="/blogs/:id"

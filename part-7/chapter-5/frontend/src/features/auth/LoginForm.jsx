@@ -1,19 +1,24 @@
 import { useState } from "react";
 import loginService from "./login";
 import { useNotificationActions } from "../../stores/notificationStore";
+import { useUserActions } from "../../stores/userStore";
+import { useNavigate } from "react-router-dom";
 
-export default function LoginForm({ onLogin }) {
+export default function LoginForm() {
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const { showMessage } = useNotificationActions();
+    const { login } = useUserActions();
+    const navigate = useNavigate();
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         try {
             const user = await loginService.login({ username, password });
-            onLogin(user);
+            login(user);
             setUsername("");
             setPassword("");
+            navigate("/");
         } catch {
             showMessage("Wrong Credentials", true);
         }
