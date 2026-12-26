@@ -1,6 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import Blog from "./Blog";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { useUser } from "../../stores/userStore";
+import blogService from "./blogs.js";
+
+const Providers = ({ children }) => {
+    return <MemoryRouter>{children}</MemoryRouter>;
+};
+
+vi.mock("../../stores/userStore.jsx", () => ({
+    useUser: vi.fn(),
+}));
+
+vi.mock("./blogs.js", () => ({
+    default: {
+        updateBlog: vi.fn(),
+    },
+}));
+
+beforeEach(() => {
+    useUser.mockReturnValue(null);
+});
 
 test("blog information and number of likes are displayed to user but not buttons", async () => {
     const blog = {
@@ -11,7 +32,7 @@ test("blog information and number of likes are displayed to user but not buttons
     };
 
     const user = userEvent.setup();
-    const { container } = render(<Blog blog={blog} />);
+    const { container } = render(<Blog blog={blog} />, { wrapper: Providers });
 
     // check whether blog information is visible
     const blogSummary = container.querySelector(".blogSummary");
@@ -45,7 +66,11 @@ test("authenticated users who are not the blog creator are shown only the like b
     const user = userEvent.setup();
 
     const loggedInUser = { username: "testuser", name: "testuser" };
-    const { container } = render(<Blog blog={blog} user={loggedInUser} />);
+    useUser.mockReturnValue(loggedInUser);
+
+    const { container } = render(<Blog blog={blog} />, {
+        wrapper: Providers,
+    });
 
     await user.click(screen.getByRole("button", { name: "view" }));
 
@@ -67,7 +92,7 @@ test("test blog component renders title and author but not url and likes by defa
         },
     };
 
-    const { container } = render(<Blog blog={blog} />);
+    const { container } = render(<Blog blog={blog} />, { wrapper: Providers });
 
     const summary = container.querySelector(".blogSummary");
     expect(summary).toHaveTextContent("React patterns");
@@ -93,9 +118,11 @@ test("test blog creator is also shown the delete button", async () => {
         name: "Michael Chan",
     };
 
+    useUser.mockReturnValue(loggedInUser);
+
     const user = userEvent.setup();
 
-    render(<Blog blog={blog} user={loggedInUser} />);
+    render(<Blog blog={blog} />, { wrapper: Providers });
     await user.click(screen.getByRole("button", { name: "view" }));
 
     expect(screen.getByRole("button", { name: "remove" })).toBeVisible();
@@ -115,7 +142,7 @@ test("test blog component shows details when user presses view", async () => {
 
     const user = userEvent.setup();
 
-    const { container } = render(<Blog blog={blog} />);
+    const { container } = render(<Blog blog={blog} />, { wrapper: Providers });
     const viewButton = container.querySelector(".view-button");
     await user.click(viewButton);
 
@@ -141,9 +168,11 @@ test("check if like is clicked twice, appropriate event handler is also called t
 
     const user = userEvent.setup();
 
-    const onLike = vi.fn();
     const loggedInUser = { username: "testuser", name: "testuser" };
-    render(<Blog blog={blog} user={loggedInUser} onLike={onLike} />);
+
+    useUser.mockReturnValue(loggedInUser);
+
+    render(<Blog blog={blog} />, { wrapper: Providers });
 
     const button = screen.getByText("view");
     await user.click(button);
@@ -152,5 +181,5 @@ test("check if like is clicked twice, appropriate event handler is also called t
     await user.click(likeButton);
     await user.click(likeButton);
 
-    expect(onLike.mock.calls).toHaveLength(2);
+    expect(blogService.updateBlog.mock.calls).toHaveLength(2);
 });

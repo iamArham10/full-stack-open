@@ -1,4 +1,3 @@
-/* eslint-disable indent */
 import { useState, useEffect } from "react";
 import { Link, useMatch, Route, Routes, useNavigate } from "react-router-dom";
 
@@ -22,20 +21,19 @@ import {
 import ErrorBoundry from "./components/ErrorBoundry";
 import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
-import { useNotificationActions } from "./stores/notificationStore";
 import { useBlogs, useBlogsActions } from "./stores/blogStore";
 import blogService from "../src/features/blogs/blogs.js";
+import { useUser, useUserActions } from "./stores/userStore.jsx";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
 const App = () => {
-    const [user, setUser] = useState(null);
-    const notificationActions = useNotificationActions();
+    const user = useUser();
+    const { setUser } = useUserActions();
     const [profileMenu, setProfileMenu] = useState(null);
     const navigate = useNavigate();
     const blogs = useBlogs();
-    const { initialize, createBlog, updateBlog, deleteBlog } =
-        useBlogsActions();
+    const { initialize } = useBlogsActions();
 
     const blogMatch = useMatch("/blogs/:id");
     const selectedBlog = blogMatch
@@ -53,7 +51,7 @@ const App = () => {
         const parsedUser = JSON.parse(savedUser);
         setUser(parsedUser);
         blogService.setToken(parsedUser.token);
-    }, []);
+    }, [setUser]);
 
     const handleLogin = (loggedInUser) => {
         window.localStorage.setItem(
@@ -147,7 +145,7 @@ const App = () => {
                         path="/blogs/:id"
                         element={
                             selectedBlog ? (
-                                <Blog blog={selectedBlog} user={user} />
+                                <Blog blog={selectedBlog} />
                             ) : (
                                 <p>Blog not found</p>
                             )

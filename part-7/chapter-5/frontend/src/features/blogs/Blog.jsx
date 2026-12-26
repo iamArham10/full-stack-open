@@ -3,11 +3,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useBlogsActions } from "../../stores/blogStore";
 import { useNotificationActions } from "../../stores/notificationStore";
+import { useUser } from "../../stores/userStore";
 
-const Blog = ({ blog, user }) => {
+const Blog = ({ blog }) => {
     const [visible, setVisible] = useState(false);
     const { deleteBlog, updateBlog } = useBlogsActions();
     const { showMessage } = useNotificationActions();
+    const user = useUser();
     const navigate = useNavigate();
 
     const canDelete = blog.user && user && blog.user.username === user.username;
