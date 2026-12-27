@@ -1,6 +1,7 @@
 const userRouter = require("express").Router();
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
+const { userExtractor } = require("../utils/middleware");
 
 userRouter.post("/", async (req, res, next) => {
     try {
@@ -34,13 +35,21 @@ userRouter.post("/", async (req, res, next) => {
     }
 });
 
-userRouter.get("/", async (_req, res) => {
-    const users = await User.find({});
+userRouter.get("/", userExtractor, async (req, res) => {
+    const users = await User.find({ username: { $ne: req.user.username } });
     const result = users.map((u) => {
         const { blogs, ...rest } = u.toJSON();
         return { ...rest, blogCount: blogs.length };
     });
     res.json(result);
+});
+
+userRouter.get("/:id", userExtractor, async (req, res) => {
+    const userDetail = await User.findById(req.params.id).populate("blogs");
+    if (!userDetail) {
+        return res.status(404).json({ error: "User not found" });
+    }
+    res.json(userDetail);
 });
 
 module.exports = userRouter;

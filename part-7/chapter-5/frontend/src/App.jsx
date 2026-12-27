@@ -7,6 +7,7 @@ import Blogs from "./features/blogs/Blogs";
 import LoginForm from "./features/auth/LoginForm";
 import SignupForm from "./features/auth/SignupForm";
 import Notification from "./components/Notification";
+import Users from "./features/users/Users";
 
 import {
     AppBar,
@@ -23,6 +24,7 @@ import NotFound from "./components/NotFound";
 import { deepOrange } from "@mui/material/colors";
 import { useBlogs, useBlogsActions } from "./features/blogs/blogStore";
 import { useUser, useUserActions } from "./features/auth/authStore";
+import UserDetail from "./features/users/UserDetail";
 
 const App = () => {
     const user = useUser();
@@ -57,6 +59,14 @@ const App = () => {
 
                     {user ? (
                         <>
+                            <Button
+                                color="inherit"
+                                component={Link}
+                                to="/users"
+                            >
+                                Users
+                            </Button>
+
                             <Button
                                 color="inherit"
                                 component={Link}
@@ -116,6 +126,9 @@ const App = () => {
 
                 <Routes>
                     <Route path="/" element={<Blogs blogs={blogs} />} />
+                    <Route path="/users" element={<Users />} />
+                    <Route path="/users/:id" element={<UserDetail />} />
+
                     <Route path="/create-blog" element={<BlogForm />} />
                     <Route path="/login" element={<LoginForm />} />
                     <Route path="/register" element={<SignupForm />} />

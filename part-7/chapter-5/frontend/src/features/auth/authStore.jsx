@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import blogService from "../blogs/blogs.js";
+import { setToken } from "../../utils/api";
 
 const USER_STORAGE_KEY = "blogUserLogin";
 
@@ -10,7 +10,7 @@ const useAuthStore = create((set) => ({
             const savedUser = window.localStorage.getItem(USER_STORAGE_KEY);
             if (!savedUser) return;
             const parsedUser = JSON.parse(savedUser);
-            blogService.setToken(parsedUser.token);
+            setToken(parsedUser.token);
             set(() => ({
                 user: parsedUser,
             }));
@@ -20,12 +20,12 @@ const useAuthStore = create((set) => ({
                 USER_STORAGE_KEY,
                 JSON.stringify(loggedInUser),
             );
-            blogService.setToken(loggedInUser.token);
+            setToken(loggedInUser.token);
             set(() => ({ user: loggedInUser }));
         },
         logout: () => {
             window.localStorage.removeItem(USER_STORAGE_KEY);
-            blogService.setToken(null);
+            setToken(null);
             set(() => ({ user: null }));
         },
     },

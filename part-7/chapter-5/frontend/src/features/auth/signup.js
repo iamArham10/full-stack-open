@@ -1,8 +1,8 @@
-import axios from "axios";
-const baseUrl = "/api/users";
+import api from "../../utils/api";
+const baseUrl = "/users";
 
 const signUp = async (userData) => {
-    const response = await axios.post(baseUrl, userData);
+    const response = await api.post(baseUrl, userData);
     return response.data;
 };
 

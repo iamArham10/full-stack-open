@@ -1,46 +1,28 @@
-import axios from "axios";
-const baseUrl = "/api/blogs";
+import api from "../../utils/api";
 
-let token = null;
-
-const setToken = (newToken) => {
-    token = `Bearer ${newToken}`;
-};
+const baseUrl = "/blogs";
 
 const createBlog = async ({ title, author, url }) => {
-    const config = {
-        headers: { Authorization: token },
-    };
-
-    const response = await axios.post(baseUrl, { title, author, url }, config);
+    const response = await api.post(baseUrl, { title, author, url });
     return response.data;
 };
 
 const getAll = async () => {
-    const response = await axios.get(baseUrl);
+    const response = await api.get(baseUrl);
     return response.data;
 };
 
 const updateBlog = async (blogUpdates) => {
-    const config = {
-        headers: { Authorization: token },
-    };
-
-    const response = await axios.put(
+    const response = await api.put(
         `${baseUrl}/${blogUpdates.blogId}`,
         blogUpdates,
-        config,
     );
 
     return response.data;
 };
 
 const deleteBlog = async (id) => {
-    const config = {
-        headers: { Authorization: token },
-    };
-
-    await axios.delete(`${baseUrl}/${id}`, config);
+    await api.delete(`${baseUrl}/${id}`);
 };
 
-export default { getAll, createBlog, setToken, updateBlog, deleteBlog };
+export default { getAll, createBlog, updateBlog, deleteBlog };
