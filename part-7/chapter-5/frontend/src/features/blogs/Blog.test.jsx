@@ -29,6 +29,7 @@ test("blog information and number of likes are displayed to user but not buttons
         author: "Michael Chan",
         url: "https://reactpatterns.com",
         likes: 7,
+        comments: [],
     };
 
     const user = userEvent.setup();
@@ -57,6 +58,7 @@ test("authenticated users who are not the blog creator are shown only the like b
         author: "Michael Chan",
         url: "https://reactpatterns.com/",
         likes: 7,
+        comments: [],
         user: {
             username: "mchan",
             name: "Michael Chan",
@@ -86,6 +88,7 @@ test("test blog component renders title and author but not url and likes by defa
         author: "Michael Chan",
         url: "https://reactpatterns.com/",
         likes: 7,
+        comments: [],
         user: {
             username: "mchan",
             name: "Michael Chan",
@@ -108,6 +111,7 @@ test("test blog creator is also shown the delete button", async () => {
         author: "Michael Chan",
         url: "https://reactpatterns.com/",
         likes: 7,
+        comments: [],
         user: {
             username: "mchan",
             name: "Michael Chan",
@@ -134,6 +138,7 @@ test("test blog component shows details when user presses view", async () => {
         author: "Michael Chan",
         url: "https://reactpatterns.com/",
         likes: 7,
+        comments: [],
         user: {
             username: "mchan",
             name: "Michael Chan",
@@ -151,7 +156,6 @@ test("test blog component shows details when user presses view", async () => {
     expect(detail).not.toBeNull();
     expect(detail).toHaveTextContent("https://reactpatterns.com/");
     expect(detail).toHaveTextContent(`likes: ${blog.likes}`);
-    expect(detail).toHaveTextContent(`${blog.user.name}`);
 });
 
 test("check if like is clicked twice, appropriate event handler is also called twice", async () => {
@@ -160,6 +164,7 @@ test("check if like is clicked twice, appropriate event handler is also called t
         author: "Michael Chan",
         url: "https://reactpatterns.com/",
         likes: 7,
+        comments: [],
         user: {
             username: "mchan",
             name: "Michael Chan",

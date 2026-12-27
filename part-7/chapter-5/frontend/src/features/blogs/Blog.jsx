@@ -7,12 +7,25 @@ import { useUser } from "../auth/authStore";
 
 const Blog = ({ blog }) => {
     const [visible, setVisible] = useState(false);
-    const { deleteBlog, updateBlog } = useBlogsActions();
+    const [comment, setComment] = useState("");
+    const { deleteBlog, updateBlog, addComment } = useBlogsActions();
     const { showMessage } = useNotificationActions();
     const user = useUser();
     const navigate = useNavigate();
 
     const canDelete = blog.user && user && blog.user.username === user.username;
+
+    const handleAddComment = async (event) => {
+        event.preventDefault();
+        if (!comment.trim()) return;
+
+        try {
+            await addComment(blog.id, comment);
+            setComment("");
+        } catch {
+            showMessage("Can't add comment right now!", true);
+        }
+    };
 
     const handleDelete = async () => {
         if (window.confirm(`Remove blog ${blog.title} by ${blog.author}`)) {
@@ -53,12 +66,14 @@ const Blog = ({ blog }) => {
                     gap: 1,
                 }}
             >
-                <Box component="span" sx={{ lineHeight: 1 }}>
-                    {blog.title}
-                </Box>
-                <Box component="span" sx={{ lineHeight: 1 }}>
-                    {blog.author}
-                </Box>
+                <Stack spacing={1}>
+                    <Box component="span" sx={{ lineHeight: 1 }}>
+                        <strong>Author:</strong> {blog.author}
+                    </Box>
+                    <Box component="span" sx={{ lineHeight: 1 }}>
+                        <strong>Title</strong>: {blog.title}
+                    </Box>
+                </Stack>
                 <Button
                     className="view-button"
                     size="small"
@@ -125,7 +140,20 @@ const Blog = ({ blog }) => {
                             </Button>
                         )}
                     </Stack>
-                    <Box>{blog.user?.name}</Box>
+                    {blog.comments.length > 0 && <p>Comments</p>}
+                    <form onSubmit={handleAddComment}>
+                        <input
+                            value={comment}
+                            onChange={(e) => setComment(e.target.value)}
+                            placeholder="Write a comment"
+                        />
+                        <Button type="submit">Add Comment</Button>
+                    </form>
+                    <ul>
+                        {blog.comments.map((c, index) => (
+                            <li key={index}>{c}</li>
+                        ))}
+                    </ul>
                 </Stack>
             )}
         </Paper>

@@ -106,4 +106,27 @@ blogRouter.put("/:id", async (request, response, next) => {
     }
 });
 
+blogRouter.post("/:id/comments", async (request, response, next) => {
+    try {
+        const { comment } = request.body;
+        const blog = await Blog.findById(request.params.id);
+
+        if (!blog) {
+            return response.status(404).end();
+        }
+
+        if (comment.trim() === "") {
+            return response
+                .status(400)
+                .json({ error: "Comment cannot be empty" });
+        }
+
+        blog.comments.push(comment.trim());
+        const savedBlog = await blog.save();
+        response.status(201).json(savedBlog);
+    } catch (error) {
+        next(error);
+    }
+});
+
 module.exports = blogRouter;

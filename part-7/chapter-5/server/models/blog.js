@@ -10,6 +10,10 @@ const blogSchema = mongoose.Schema({
         type: String,
         required: true,
     },
+    comments: {
+        type: [String],
+        default: [],
+    },
     likes: Number,
     user: {
         type: mongoose.Schema.Types.ObjectId,

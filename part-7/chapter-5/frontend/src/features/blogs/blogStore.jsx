@@ -16,6 +16,16 @@ const useBlogStore = create((set, get) => ({
             });
             set(() => ({ blogs: get().blogs.concat(newBlog) }));
         },
+        addComment: async (blogId, comment) => {
+            const updatedBlog = await blogService.addComment(blogId, comment);
+            set(() => ({
+                blogs: get().blogs.map((b) =>
+                    b.id === blogId
+                        ? { ...b, comments: updatedBlog.comments }
+                        : b,
+                ),
+            }));
+        },
         updateBlog: async (blogId, blogUpdates) => {
             const updatedBlog = await blogService.updateBlog({
                 blogId,
